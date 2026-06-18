@@ -937,3 +937,55 @@ footer #socialmedia ul li img {
 }
 
 /*# sourceMappingURL=style.css.map */
+
+header .fullheight {
+  position: relative;
+}
+
+header .fullheight .welcome-box {
+  position: absolute;
+  top: 120px;
+  left: 50px;
+  width: 540px;
+  max-width: 90%;
+  padding: 20px 24px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  z-index: 20;
+}
+
+header .fullheight .welcome-box h2 {
+  color: #0e83a0;
+  font-size: 2em;
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+header .fullheight .welcome-box p {
+  color: #222222;
+  font-size: 1.1em;
+  line-height: 1.4;
+  margin: 0 0 10px 0;
+  padding-bottom: 0;
+  text-align: left;
+}
+
+@media (max-width: 768px) {
+  header .fullheight .welcome-box {
+    top: 80px;
+    left: 20px;
+    right: 20px;
+    width: auto;
+    padding: 16px 18px;
+  }
+
+  header .fullheight .welcome-box h2 {
+    font-size: 1.5em;
+  }
+
+  header .fullheight .welcome-box p {
+    font-size: 1em;
+  }
+}
