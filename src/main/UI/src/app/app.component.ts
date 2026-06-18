@@ -1,11 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {HttpClient, HttpResponse,HttpHeaders} from "@angular/common/http";
+import { FormControl, FormGroup } from '@angular/forms';
+import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable } from 'rxjs';
-import {map} from "rxjs/operators";
-
-
-
 
 
 @Component({
@@ -13,129 +9,163 @@ import {map} from "rxjs/operators";
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
-export class AppComponent implements OnInit{
 
-  constructor(private httpClient:HttpClient){}
+// This is the main Angular component class for your page.
+// "implements OnInit" means Angular will run ngOnInit() when the page loads.
+export class AppComponent implements OnInit {
 
-  private baseURL:string='http://localhost:8080';
+  // This lets HttpClient usage anywhere in this class.
+  constructor(private httpClient: HttpClient) {}
 
-  private getUrl:string = this.baseURL + '/room/reservation/v1/';
-  private postUrl:string = this.baseURL + '/room/reservation/v1';
-  public submitted!:boolean;
-  roomsearch! : FormGroup;
-  rooms! : Room[];
-  request!:ReserveRoomRequest;
-  currentCheckInVal!:string;
-  currentCheckOutVal!:string;
+  // Base URL for Spring Boot backend.
+  private baseURL: string = 'http://localhost:8080';
 
-    ngOnInit(){
-      this.roomsearch= new FormGroup({
-        checkin: new FormControl(' '),
-        checkout: new FormControl(' ')
-      });
+  // Existing URL used to GET room reservation data.
+  private getUrl: string = this.baseURL + '/room/reservation/v1/';
 
- //     this.rooms=ROOMS;
+  // Existing URL used to POST a reservation.
+  private postUrl: string = this.baseURL + '/room/reservation/v1';
 
+  // Tracks whether the form was submitted.
+  public submitted!: boolean;
 
+  // FormGroup holds the checkin and checkout form controls.
+  roomsearch!: FormGroup;
+
+  // Stores the list of rooms returned from the backend.
+  rooms!: Room[];
+
+  // Stores the reservation request before sending it.
+  request!: ReserveRoomRequest;
+
+  // Stores the current check-in date typed by the user.
+  currentCheckInVal!: string;
+
+  // Stores the current check-out date typed by the user.
+  currentCheckOutVal!: string;
+
+  // NEW:
+  // This array stores the English and French welcome messages
+  // returned from Java REST endpoint: /api/welcome
+  welcomeMessages: string[] = [];
+
+  // ngOnInit runs automatically when this component first loads.
+  ngOnInit() {
+
+    // Create the room search form with two fields.
+    this.roomsearch = new FormGroup({
+      checkin: new FormControl(' '),
+      checkout: new FormControl(' ')
+    });
+
+    // Get notified whenever the form values change.
     const roomsearchValueChanges$ = this.roomsearch.valueChanges;
 
-    // subscribe to the stream
+    // Save the current form values into variables
+    // so they can be used later in the room search and reservation request.
     roomsearchValueChanges$.subscribe(x => {
       this.currentCheckInVal = x.checkin;
       this.currentCheckOutVal = x.checkout;
     });
+
+    // New code for task B 1b:
+    // Call the Spring Boot endpoint that returns both
+    // the English and French welcome messages.
+    // The returned data is a string array.
+    this.httpClient.get<string[]>(this.baseURL + '/api/welcome')
+      .subscribe(data => {
+        // Save the returned array into welcomeMessages
+        // so the HTML page can display each message.
+        this.welcomeMessages = data;
+      });
   }
 
-    onSubmit({value,valid}:{value:Roomsearch,valid:boolean}){
-      this.getAll().subscribe(
+  // This runs when the room search form is submitted.
+  onSubmit({ value, valid }: { value: Roomsearch, valid: boolean }) {
 
-        rooms => {console.log(Object.values(rooms)[0]);this.rooms=<Room[]>Object.values(rooms)[0]; }
+    // Call the backend to get available rooms.
+    this.getAll().subscribe(
+      rooms => {
+        // The returned object contains the room list.
+        // This line extracts the first value and stores it as Room[].
+        console.log(Object.values(rooms)[0]);
+        this.rooms = <Room[]>Object.values(rooms)[0];
+      }
+    );
+  }
 
+  // This runs when the user clicks to reserve a room.
+  reserveRoom(value: string) {
 
-      );
-    }
-    reserveRoom(value:string){
-      this.request = new ReserveRoomRequest(value, this.currentCheckInVal, this.currentCheckOutVal);
+    // Create a reservation request object using the room ID
+    // and the currently selected check-in/check-out dates.
+    this.request = new ReserveRoomRequest(
+      value,
+      this.currentCheckInVal,
+      this.currentCheckOutVal
+    );
 
-      this.createReservation(this.request);
-    }
-    createReservation(body:ReserveRoomRequest) {
-      let bodyString = JSON.stringify(body); // Stringify payload
-      let headers = new Headers({'Content-Type': 'application/json'}); // ... Set content type to JSON
-     // let options = new RequestOptions({headers: headers}); // Create a request option
+    // Send the reservation to the backend.
+    this.createReservation(this.request);
+  }
 
-     const options = {
+  // Sends a reservation to the backend using POST.
+  createReservation(body: ReserveRoomRequest) {
+
+    // Converts the body to JSON text.
+    let bodyString = JSON.stringify(body);
+
+    let headers = new Headers({ 'Content-Type': 'application/json' });
+
+    // These are the options sent with the POST request.
+    const options = {
       headers: new HttpHeaders().append('key', 'value'),
-
     }
 
-      this.httpClient.post(this.postUrl, body, options)
-        .subscribe(res => console.log(res));
-    }
-
-  /*mapRoom(response:HttpResponse<any>): Room[]{
-    return response.body;
-  }*/
-
-    getAll(): Observable<any> {
-
-
-       return this.httpClient.get(this.baseURL + '/room/reservation/v1?checkin='+ this.currentCheckInVal + '&checkout='+this.currentCheckOutVal, {responseType: 'json'});
-    }
-
+    // Send the POST request to create the reservation.
+    // The response is printed to the browser console.
+    this.httpClient.post(this.postUrl, body, options)
+      .subscribe(res => console.log(res));
   }
 
+  // Gets room data from the backend based on selected dates.
+  getAll(): Observable<any> {
 
-
-export interface Roomsearch{
-    checkin:string;
-    checkout:string;
+    // Builds the URL with checkin and checkout query parameters.
+    return this.httpClient.get(
+      this.baseURL + '/room/reservation/v1?checkin=' + this.currentCheckInVal + '&checkout=' + this.currentCheckOutVal,
+      { responseType: 'json' }
+    );
   }
-
-
-
-
-export interface Room{
-  id:string;
-  roomNumber:string;
-  price:string;
-  links:string;
-
 }
+
+// Interface for the room search form values.
+export interface Roomsearch {
+  checkin: string;
+  checkout: string;
+}
+
+// Interface describing a Room object returned from the backend.
+export interface Room {
+  id: string;
+  roomNumber: string;
+  price: number;
+  links: string;
+}
+
+// Class used when sending a reservation request to the backend.
 export class ReserveRoomRequest {
-  roomId:string;
-  checkin:string;
-  checkout:string;
+  roomId: string;
+  checkin: string;
+  checkout: string;
 
-  constructor(roomId:string,
-              checkin:string,
-              checkout:string) {
-
+  constructor(
+    roomId: string,
+    checkin: string,
+    checkout: string
+  ) {
     this.roomId = roomId;
     this.checkin = checkin;
     this.checkout = checkout;
   }
 }
-
-/*
-var ROOMS: Room[]=[
-  {
-  "id": "13932123",
-  "roomNumber" : "409",
-  "price" :"20",
-  "links" : ""
-},
-{
-  "id": "139324444",
-  "roomNumber" : "509",
-  "price" :"30",
-  "links" : ""
-},
-{
-  "id": "139324888",
-  "roomNumber" : "609",
-  "price" :"40",
-  "links" : ""
-}
-] */
-
