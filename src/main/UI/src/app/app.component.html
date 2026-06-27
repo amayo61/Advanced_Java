@@ -5,6 +5,15 @@
       <p *ngFor="let message of welcomeMessages">
         {{ message }}
       </p>
+
+      <div *ngIf="presentationTimes">
+        <p>
+          Online live presentation:
+          ET {{ presentationTimes.ET }},
+          MT {{ presentationTimes.MT }},
+          UTC {{ presentationTimes.UTC }}
+        </p>
+      </div>
     </div>
 
     <div class="hgroup">

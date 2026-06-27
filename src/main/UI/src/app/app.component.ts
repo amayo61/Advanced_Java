@@ -44,10 +44,14 @@ export class AppComponent implements OnInit {
   // Stores the current check-out date typed by the user.
   currentCheckOutVal!: string;
 
-  // NEW:
   // This array stores the English and French welcome messages
   // returned from Java REST endpoint: /api/welcome
   welcomeMessages: string[] = [];
+
+  // Task B 3b
+  // Stores the ET, MT, and UTC presentation times
+  // returned from Java REST endpoint: /api/presentation-times
+  presentationTimes: any;
 
   // ngOnInit runs automatically when this component first loads.
   ngOnInit() {
@@ -68,7 +72,7 @@ export class AppComponent implements OnInit {
       this.currentCheckOutVal = x.checkout;
     });
 
-    // New code for task B 1b:
+    // code for task B 1b:
     // Call the Spring Boot endpoint that returns both
     // the English and French welcome messages.
     // The returned data is a string array.
@@ -77,6 +81,14 @@ export class AppComponent implements OnInit {
         // Save the returned array into welcomeMessages
         // so the HTML page can display each message.
         this.welcomeMessages = data;
+      });
+
+    // Task B 3b:
+    // Call the Spring Boot endpoint that returns the presentation
+    // times in ET, MT, and UTC.
+    this.httpClient.get<any>(this.baseURL + '/api/presentation-times')
+      .subscribe(data => {
+        this.presentationTimes = data;
       });
   }
 
